@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { normalizePlan } from './plan/plan.js';
+import { transferPlan, TransferCanceled } from './plan/frame-transfer.js';
 import { comparePlans } from './review/compare.js';
 import { openStore, RevisionConflict } from './store/project-store.js';
 import { fieldWork } from './review/site-service.js';
@@ -17,7 +18,7 @@ const ASSETS = new Map([
   ['/floor.js', ['floor.js', 'text/javascript']],
   ['/edit.js', ['edit.js', 'text/javascript']],
   ['/report.js', ['report.js', 'text/javascript']],
-  ...['field','heat','walk','hanging','duties','power','maintenance','field-controls','field-plots','field-board','field-transfer'].map(name =>
+  ...['field','heat','walk','hanging','duties','power','maintenance','field-controls','field-plots','field-board','field-transfer','transfer'].map(name =>
     ['/' + name + '.js', [name + '.js', 'text/javascript']])
 ]);
 
@@ -61,6 +62,16 @@ async function respond(store, docs, request, response) {
       return response.end(body);
     }
   }
+  if (request.method === 'POST' && path === '/api/transfer') {
+    const input = await payload(request);
+    const snapshot = store.snapshot();
+    if (snapshot.revision !== input.revision) throw new RevisionConflict();
+    // 先归一化来源草稿，再在已校验的几何上做保距转入；任何一步失败都不动已保存计划。
+    const source = normalizePlan(input.plan);
+    const { plan } = transferPlan(source, input.markers, { ...(input.room ?? {}), reflect: input.reflect === true });
+    const transferred = normalizePlan(plan);
+    return json(response, 200, { revision: snapshot.revision, plan: transferred });
+  }
   if (request.method === 'POST' && path === '/api/preview') {
     const input = await payload(request);
     const clock = { date: input.date, minute: input.minute };
@@ -86,7 +97,9 @@ export async function createProjectServer(file) {
       await respond(store, docs, request, response);
     } catch (error) {
       if (error instanceof RevisionConflict) return json(response, 409, { error: error.message });
-      if (error instanceof SyntaxError || error instanceof RangeError) return json(response, 400, { error: error.message });
+      if (error instanceof TransferCanceled || error instanceof SyntaxError || error instanceof RangeError) {
+        return json(response, 400, { error: error.message });
+      }
       console.error(error);
       return json(response, 500, { error: '无法处理当前计划' });
     }

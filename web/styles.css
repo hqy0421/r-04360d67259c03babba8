@@ -255,3 +255,40 @@ canvas { display: block; width: 100%; touch-action: none; cursor: crosshair; }
   .field-card { padding: 8px; }
   .field-row label { flex-basis: 105px; }
 }
+#transfer-dialog {
+  width: min(720px, 94vw);
+  margin: auto;
+  border: 1px solid #a9b8a7;
+  padding: 0;
+  border-radius: 15px;
+  color: #263d35;
+  background: #f2f4eb;
+}
+#transfer-dialog::backdrop { background: #152b26a6; }
+#transfer-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 19px 9px;
+}
+#transfer-dialog header h2 { margin: 0; color: #2e4e3f; }
+#transfer-dialog form { padding: 6px 19px 12px; display: grid; gap: 10px; }
+.transfer-help { margin: 0; font-size: .85rem; color: var(--muted); line-height: 1.5; }
+.transfer-block {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid #d0dbce;
+  border-radius: 9px;
+  background: #fffdf6;
+  display: grid;
+  gap: 8px;
+}
+.transfer-block legend { padding: 0 6px; color: #355747; font-weight: 600; font-size: .9rem; }
+.transfer-block label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.transfer-point { display: inline-flex; gap: 6px; }
+.transfer-point input { width: 110px; }
+.transfer-check { flex-direction: row; align-items: center; font-size: .88rem; }
+.transfer-check input { width: auto; }
+#transfer-dialog .transfer-actions { justify-content: flex-end; margin-bottom: 4px; }
+#transfer-dialog [role="status"] { min-height: 1.3rem; font-size: .85rem; color: #78552f; }
+#transfer-dialog [role="status"].error { color: #9a3928; font-weight: 600; }

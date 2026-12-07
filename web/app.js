@@ -2,6 +2,7 @@ import { connectFloor } from './floor.js';
 import { findObject, minuteValue, showObjectEditor, showRules } from './edit.js';
 import { showReport } from './report.js';
 import { showFieldTools } from './field.js';
+import { showTransferDialog } from './transfer.js';
 
 const query = selector => document.querySelector(selector);
 const status = query('#state');
@@ -274,4 +275,17 @@ query('#field-tools').addEventListener('click',()=>{
   const selection={ version:snapshot.revision, plan:structuredClone(draft), dirty,
     clock:{date:date.value,minute:minuteValue(time.value)} };
   showFieldTools(query('#field-tools-dialog'),selection);
+});
+
+query('#open-transfer').addEventListener('click', () => {
+  if (!draft || busy) return;
+  showTransferDialog(query('#transfer-dialog'), structuredClone(draft), snapshot.revision, plan => {
+    draft = plan;
+    selected = findObject(draft, selected)?.item.id ?? firstObject(draft);
+    dirty = true;
+    conflict = false;
+    renderDraft();
+    enqueue();
+    setStatus('坐标已按两组标记转入新画布，请核对遮光路径后保存。');
+  });
 });
